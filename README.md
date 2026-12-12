@@ -6,6 +6,8 @@
 
 Hugging Face 权重：[MarkZhang0520/RiverGPT-Coder-1.5B](https://huggingface.co/MarkZhang0520/RiverGPT-Coder-1.5B)
 
+MLX LoRA 适配器：[MarkZhang0520/RiverGPT-Coder-1.5B-LoRA](https://huggingface.co/MarkZhang0520/RiverGPT-Coder-1.5B-LoRA)
+
 ModelScope 镜像：计划中，上传步骤和 `configuration.json` 见 [modelscope/UPLOAD.md](modelscope/UPLOAD.md)。
 
 ## 当前最佳检查点

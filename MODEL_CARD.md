@@ -18,10 +18,11 @@ pipeline_tag: text-generation
 
 RiverGPT-Coder:1.5b is a research pilot of a local fill-in-the-middle (FIM) C++ completion model, fine-tuned from `Qwen/Qwen2.5-Coder-1.5B` for [RideCPP](https://github.com/JiangWanZhengChouYv/RideCPP).
 
-This repository contains the merged bf16 model: the selected MLX LoRA adapter was fused into the base model and exported as standard Hugging Face safetensors. The MLX adapter can be published separately. The GitHub repository has the training and evaluation code.
+This repository contains the merged bf16 model: the selected MLX LoRA adapter was fused into the base model and exported as standard Hugging Face safetensors. The MLX adapter is published separately. The GitHub repository has the training and evaluation code.
 
 - GitHub: https://github.com/JiangWanZhengChouYv/RiverGPT-Coder
 - Hugging Face: https://huggingface.co/MarkZhang0520/RiverGPT-Coder-1.5B
+- MLX LoRA: https://huggingface.co/MarkZhang0520/RiverGPT-Coder-1.5B-LoRA
 
 ## Model details
 
