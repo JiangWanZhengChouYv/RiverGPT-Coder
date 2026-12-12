@@ -1,0 +1,11 @@
+# Template for the planned Ollama model. The adapter must be a GGUF LoRA
+# converted from the same Qwen2.5-Coder-1.5B base. Place the file next to this
+# Modelfile, then:
+#   ollama create rivergpt-coder:1.5b -f ollama/Modelfile
+
+FROM qwen2.5-coder:1.5b
+ADAPTER ./rivergpt-coder-1.5b-lora.gguf
+
+PARAMETER temperature 0
+PARAMETER top_p 1
+PARAMETER num_ctx 2048
