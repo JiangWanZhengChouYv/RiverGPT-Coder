@@ -3,9 +3,11 @@
 __pycache__/
 *.pyc
 data/
+data_*/
 adapters/
 hf-cache/
 repos/
+repos_solutions/
 models/
 *.safetensors
 *.gguf

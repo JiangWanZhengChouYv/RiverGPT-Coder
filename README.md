@@ -4,46 +4,64 @@
 
 > **状态：研究性试点。** 已经能明显改善续写风格和 FIM 格式，但还不是生产级补全模型；语义错误和重复仍会出现。
 
-## 模型
+## 当前最佳检查点
 
-- 基座：`Qwen/Qwen2.5-Coder-1.5B`（Apache-2.0）
-- 方法：MLX QLoRA，4-bit，LoRA rank 8，只训练 8 层，约 2.64M 可训练参数（0.171%）
-- 目标：FIM，`<|fim_prefix|>前缀<|fim_suffix|>后缀<|fim_middle|>中间<|fim_pad|>`
-- 计划中的 Ollama 名称：`rivergpt-coder:1.5b`
-- 权重托管：Hugging Face（待作者创建账号后上传）
+`rivergpt-coder-1.5b` 使用从 pilot 适配器继续训练 100 步的 **v3**：
 
-## 试点结果
+- 核心数据：TheAlgorithms、kactl、code-library，2139 条训练样本
+- Adam，学习率 1e-5，最大序列 1400，batch 1，LoRA rank 8 / 8 层
+- 训练稳定，验证 loss 0.678 → 0.539
 
-20 条 held-out FIM 提示，和原始 1.5B-4bit 对比：
+30 条 held-out 提示上的对比：
 
-| 指标 | 原始模型 | RiverGPT-Coder 试点 |
+| 指标 | 原始 1.5B-4bit | RiverGPT-Coder v3 |
 |---|---:|---:|
-| 平均 SequenceMatcher 相似度 | 0.145 | **0.532** |
-| 完全匹配 | 0/20 | 0/20 |
+| 固定测试集平均相似度 | 0.140 | **0.662** |
+| 完整程序测试集平均相似度 | 0.123 | **0.608** |
 | 输出中的 `;;` | 0 | 0 |
-| 生成峰值内存 | 1.64 GB | 2.00 GB |
+| 生成峰值内存 | 1.63 GB | 1.94 GB |
 
-训练资源（受测试机限制）：训练峰值 **2.38 GB**，进程 RSS 1.15 GB，CPU 峰值 **60.5%**，工作区磁盘 **1.4 GB**。
+评估使用 30 条样本，指标是 `difflib.SequenceMatcher` 对期望行与生成行的相似度；样本量小，数字只用于方向性比较。
 
-数据：530 个去重文件，1200 训练 / 125 验证 / 130 测试条 FIM 样本。
+## 做过哪些实验
 
-这些数字说明微调方向有效，但样本量和训练步数都很小。更多对比和失败案例见 [results/pilot.md](results/pilot.md)。
+| 版本 | 数据 / 步数 | 固定集 | 程序集 | 结论 |
+|---|---|---:|---:|---|
+| base | 无 | 0.140 | 0.123 | 基线 |
+| pilotpad | 2 库 / 100 | 0.578 | — | 第一个可用适配器 |
+| 500 步 | 6 库 / 500 | — | — | 约 350 步后 NaN，作废 |
+| v2 | 6 库 / 100 | 0.245 | — | 数据分布把模型带偏 |
+| **v3** | **core / 100** | **0.662** | **0.608** | **当前最佳** |
+| v4 | core / 200 | 0.610–0.655 | — | 继续训练轻微退化 |
+| prog | 完整程序 / 100 | 0.587 | 0.509 | 退化 |
+| mix | core+程序 50/50 / 100 | 0.603 | 0.546 | 退化 |
+
+结论：在这套 LoRA 容量和评估下，v3 已经到局部最优；继续加步数或换更大的数据分布都会退化。下一步要提升，需要更大的 LoRA 容量、更好的评估集，或引入 clangd 做候选校验，而不是单纯堆数据。
+
+完整记录见 [results/pilot.md](results/pilot.md)。
+
+## 数据
+
+训练脚本从以下许可明确的仓库生成 FIM 数据，仓库本身不提交这些源码：
+
+- 算法实现 / 库：TheAlgorithms（MIT）、kactl（CC0）、code-library（MIT）、cp-notebook（CC0）、cp-book（CC0）、NyaanNyaan library（CC0）
+- 完整题解程序：omonimus1（Apache-2.0）、afrozchakure（MIT）、SH-anonta（MIT）、ks-iitjmu/MyCSES（MIT）、sobhanbera（MIT）、Manwe56（Apache-2.0）、deveshsangwan（CC0）、derekxu16（Apache-2.0）
+
+许可证明细见 [DATA_LICENSES.md](DATA_LICENSES.md)。
 
 ## 仓库结构
 
 ```
-scripts/prepare_data.py     从许可代码生成 FIM 数据集
+scripts/prepare_data.py     生成 FIM 数据集（支持来源白名单与只收完整程序）
 scripts/train_limited.py    带 MLX 内存上限的训练入口
-scripts/train_pilot.sh      试点训练命令
+scripts/train_pilot.sh      默认训练命令
 scripts/eval_pilot.py       base / LoRA 生成对比
-scripts/download_data.sh    克隆许可明确的代码仓库
-configs/                    训练参数说明
-results/pilot.md            试点结果与失败案例
+scripts/download_data.sh    克隆全部许可仓库
+configs/pilot.md            训练参数与实验配方
+results/pilot.md            实验记录、资源占用、失败案例
 ollama/Modelfile            Ollama 导入模板（GGUF LoRA）
 samples/                    少量 FIM 样例
 ```
-
-数据、适配器、模型权重和克隆的源码都不进仓库。
 
 ## 快速开始
 
@@ -53,24 +71,27 @@ samples/                    少量 FIM 样例
 python3.12 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 bash scripts/download_data.sh
-RIVERGPT_WS="$PWD" .venv/bin/python scripts/prepare_data.py
+
+# core 数据：三个最接近单文件算法的仓库
+RIVERGPT_WS="$PWD" RIVERGPT_SOURCES="TheAlgorithms-C-Plus-Plus,kactl,code-library" \
+  .venv/bin/python scripts/prepare_data.py
 ```
 
-训练试点（默认 100 步）：
+从零训练 pilot：
 
 ```bash
-RIVERGPT_WS="$PWD" ITERS=100 bash scripts/train_pilot.sh
+RIVERGPT_WS="$PWD" DATA="$PWD/data" LR=1e-4 ITERS=100 bash scripts/train_pilot.sh
 ```
 
-评测：
+当前最佳 v3 是在 pilot 适配器基础上继续训练：
 
 ```bash
-RIVERGPT_WS="$PWD" .venv/bin/python scripts/eval_pilot.py \
-  --adapter "$PWD/adapters/rivergpt-coder-1.5b" \
-  --out "$PWD/results/eval-tuned.json" --limit 20
+RIVERGPT_WS="$PWD" DATA="$PWD/data_core" LR=1e-5 ITERS=100 \
+  RESUME_ADAPTER="$PWD/adapters/pilotpad/adapters.safetensors" \
+  bash scripts/train_pilot.sh
 ```
 
-`prepare_data.py` 和 `eval_pilot.py` 默认以仓库根目录为工作区；设置 `RIVERGPT_WS` 可以改用其他目录。
+更完整的复现命令见 [configs/pilot.md](configs/pilot.md)。
 
 ## 接入 Ollama
 
@@ -80,25 +101,16 @@ RIVERGPT_WS="$PWD" .venv/bin/python scripts/eval_pilot.py \
 ollama create rivergpt-coder:1.5b -f ollama/Modelfile
 ```
 
-`Modelfile` 使用的是 `qwen2.5-coder:1.5b` 作为基座；适配器必须与基座的架构和分词器一致。具体转换步骤见后续更新。
-
-## 数据许可
-
-试点只使用许可明确的代码：
-
-- [TheAlgorithms/C-Plus-Plus](https://github.com/TheAlgorithms/C-Plus-Plus) — MIT
-- [kth-competitive-programming/kactl](https://github.com/kth-competitive-programming/kactl) — CC0-1.0
-
-下一轮计划加入另外四个许可明确的仓库，详见 [DATA_LICENSES.md](DATA_LICENSES.md)。仓库本身不提交这些源码。
+`Modelfile` 使用 `qwen2.5-coder:1.5b` 作为基座；适配器必须与基座的架构和分词器一致。具体转换步骤待 Hugging Face 权重发布后补充。
 
 ## 已知限制
 
-- 只在 C++ 上训练，样本以算法实现和竞赛库为主。
+- 只在 C++ 上训练，样本以算法实现和竞赛代码为主。
 - 训练上下文是光标前约 1600 字符、后约 900 字符；还不是项目级检索。
-- 100 步、1200 条样本的试点很容易过拟合，语义正确性没有保证。
+- 30 条样本的评估波动较大；0.662 不是大规模基准。
 - 没有用 clangd 做候选校验；语法正确不等于语义正确。
 - 基座模型是 Apache-2.0；适配器权重按同样许可发布，具体以 HF 模型卡为准。
 
 ## 许可
 
-本仓库的训练与评测代码使用 [MIT License](LICENSE)。基座模型 Qwen2.5-Coder-1.5B 使用 Apache-2.0；训练数据来自上表中的 MIT/CC0 仓库。
+本仓库的训练与评测代码使用 [MIT License](LICENSE)。基座模型 Qwen2.5-Coder-1.5B 使用 Apache-2.0；训练数据来自上表中的 MIT/CC0/Apache-2.0 仓库。

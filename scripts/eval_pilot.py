@@ -18,6 +18,7 @@ DATA = WS / "data/test.jsonl"
 parser = argparse.ArgumentParser()
 parser.add_argument("--adapter", default=None)
 parser.add_argument("--out", required=True)
+parser.add_argument("--data", default=str(DATA))
 parser.add_argument("--limit", type=int, default=20)
 parser.add_argument("--max-tokens", type=int, default=64)
 args = parser.parse_args()
@@ -26,7 +27,7 @@ mx.set_memory_limit(3_500 * 1024 * 1024)
 mx.set_cache_limit(256 * 1024 * 1024)
 mx.reset_peak_memory()
 
-rows = [json.loads(line) for line in DATA.open(encoding="utf-8")][: args.limit]
+rows = [json.loads(line) for line in Path(args.data).open(encoding="utf-8")][: args.limit]
 model, tokenizer = load(MODEL, adapter_path=args.adapter)
 sampler = make_sampler(temp=0.0, top_p=1.0)
 

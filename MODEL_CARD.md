@@ -17,7 +17,7 @@ library_name: mlx
 
 RiverGPT-Coder:1.5b is a research pilot of a local fill-in-the-middle (FIM) C++ completion model, fine-tuned from `Qwen/Qwen2.5-Coder-1.5B` for [RideCPP](https://github.com/JiangWanZhengChouYv/RideCPP).
 
-The adapter weights are not published yet. This card documents the training setup and the pilot evaluation so the result can be reproduced.
+The adapter weights are not published yet. This card documents the best checkpoint and the pilot evaluation so the result can be reproduced.
 
 ## Model details
 
@@ -25,36 +25,30 @@ The adapter weights are not published yet. This card documents the training setu
 - Fine-tuning: MLX QLoRA, 4-bit base, LoRA rank 8 on 8 layers
 - Trainable parameters: 2.64M (0.171% of the model)
 - Objective: fill-in-the-middle with `<|fim_prefix|>`, `<|fim_suffix|>`, `<|fim_middle|>`, `<|fim_pad|>`
-- Training context: at most 1,152 tokens; inference context in RideCPP is 1,600 characters before the caret and 900 after
+- Training context: at most 1,400 tokens; inference context in RideCPP is 1,600 characters before the caret and 900 after
+- Best checkpoint: `v3`, continued from the two-repository pilot adapter for 100 steps on the core dataset
 - Ollama name: `rivergpt-coder:1.5b` (planned)
 
 ## Training data
 
-The pilot used 530 deduplicated C++ files from two permissively licensed repositories:
+The best checkpoint uses the core dataset: 2,139 training and 361 validation FIM examples from three permissively licensed repositories:
 
 - TheAlgorithms/C-Plus-Plus (MIT)
 - kth-competitive-programming/kactl (CC0-1.0)
+- ShahjalalShohag/code-library (MIT)
 
-It produced 1,200 training, 125 validation and 130 test FIM examples. The split is by file, so the test set does not share a file with training.
-
-No source files, datasets, or adapter weights are included in the GitHub repository.
+The repository also contains scripts for a larger complete-program dataset and a 50/50 replay mix; those experiments degraded generation quality under the current LoRA capacity, so they were not selected. No source files, datasets, or adapter weights are included in the GitHub repository.
 
 ## Evaluation
 
-Twenty held-out prompts were generated greedily (temperature 0, max 64 tokens):
+Thirty held-out prompts per test set, greedy decoding (temperature 0, max 64 tokens), padding tokens stripped. Similarity is `difflib.SequenceMatcher` between the expected line and the generated line.
 
-| Metric | Base | RiverGPT-Coder pilot |
+| Test set | Base | RiverGPT-Coder v3 |
 |---|---:|---:|
-| Mean SequenceMatcher ratio | 0.145 | **0.532** |
-| Exact line match | 0/20 | 0/20 |
-| `;;` in output | 0 | 0 |
+| Fixed mixed-code set | 0.140 | **0.662** |
+| Complete-program set | 0.123 | **0.608** |
 
-Selected outputs:
-
-- Exact: `int m = *max_element(all(w));`
-- Exact: `sorting::insertionSort(arr2, 5);`
-- Near miss: expected `assert(test_1 == 4);`, generated `assert(test_1 == 4;`
-- Failure: repeated `col = colvector(col);` several times
+Exact line match was 0/30 in both cases; `;;` never appeared. The evaluation is a small pilot, not a benchmark.
 
 ## Intended use
 
@@ -64,7 +58,7 @@ Selected outputs:
 
 ## Limitations
 
-- Small pilot: 100 training steps and 1,200 examples; expect overfitting.
+- Small pilot: 100 training steps on 2,139 examples; expect overfitting.
 - C++ only.
 - Semantic correctness is not guaranteed; the model can choose the wrong variable or repeat a statement.
 - Not project-aware: no cross-file retrieval or type checking at generation time.
@@ -73,7 +67,7 @@ Selected outputs:
 
 ## Environmental impact
 
-Trained locally on an Apple M5 Pro with 24 GB unified memory. The pilot used under 2.4 GB peak MLX memory and ran for minutes rather than hours. The exact energy use was not measured.
+Trained locally on an Apple M5 Pro with 24 GB unified memory. The selected run used 2.35 GB peak MLX memory, 1.11 GB process RSS, 59.3% peak CPU and 1.6 GB of workspace disk. Energy use was not measured.
 
 ## License
 
