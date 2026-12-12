@@ -16,6 +16,7 @@ MODEL = "mlx-community/Qwen2.5-Coder-1.5B-4bit"
 DATA = WS / "data/test.jsonl"
 
 parser = argparse.ArgumentParser()
+parser.add_argument("--model", default=MODEL)
 parser.add_argument("--adapter", default=None)
 parser.add_argument("--out", required=True)
 parser.add_argument("--data", default=str(DATA))
@@ -28,7 +29,7 @@ mx.set_cache_limit(256 * 1024 * 1024)
 mx.reset_peak_memory()
 
 rows = [json.loads(line) for line in Path(args.data).open(encoding="utf-8")][: args.limit]
-model, tokenizer = load(MODEL, adapter_path=args.adapter)
+model, tokenizer = load(args.model, adapter_path=args.adapter)
 sampler = make_sampler(temp=0.0, top_p=1.0)
 
 results = []
@@ -55,6 +56,7 @@ mean = sum(item["ratio"] for item in results) / len(results)
 exact = sum(1 for item in results if item["output"] == item["expected"])
 double = sum(item["double_semicolon"] for item in results)
 summary = {
+    "model": args.model,
     "adapter": args.adapter,
     "examples": len(results),
     "mean_ratio": mean,

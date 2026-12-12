@@ -26,6 +26,7 @@ Evaluation uses the first 30 prompts of each test set, greedy decoding (temperat
 | prog | programs, 6,000 | 100 | fim_pad | 0.761 → 0.539 | 0.587 | 0.509 | 2.35 GB | 67.0% | regression |
 | mix | mix, 5,139 | 100 | fim_pad | 0.656 → 0.446 | 0.603 | 0.546 | 2.34 GB | 63.2% | regression |
 | rank16 | mix, 5,139 | 100 | fim_pad | 4.668 → 0.456 | 0.486 | 0.556 | 2.53 GB | 53.1% | capacity did not help |
+| 0.5B | core, 2,139 | 200 | fim_pad | 4.270 → 0.629 | 0.547 | 0.455 | 1.98 GB | 87.4% | light option, below 1.5B |
 
 Base model: 0.140 on the fixed set, 0.123 on the program set.
 
@@ -35,6 +36,7 @@ Base model: 0.140 on the fixed set, 0.123 on the program set.
 - **Pad collapse.** Continuing from the pilot adapter on six repositories at 2e-5 made the model emit `<|fim_pad|>` immediately for most prompts: fixed-set similarity dropped to 0.245, and many outputs were empty.
 - **Distribution shift.** Training on complete-program repositories (`prog`) or a 50/50 replay mix (`mix`) lowered both metrics relative to v3. More data did not help under the current rank-8 / 8-layer capacity.
 - **Capacity is not the bottleneck.** A from-scratch rank-16 / 16-layer adapter (10.55M trainable parameters) on the mix data reached 0.456 validation loss at 100 steps but still scored below v3 on both test sets (0.486 fixed, 0.556 programs). Its 200-step checkpoint was worse (validation 0.524), so the 100-step one was evaluated.
+- **0.5B is a speed option, not a quality replacement.** Qwen2.5-Coder-0.5B-4bit with a rank-8 / 8-layer adapter, 200 steps on the core data, improved from 0.298 to 0.547 on the fixed set and from 0.156 to 0.455 on the program set. It trains in 1.98GB peak memory and generates in about 1.06GB, but remains clearly below the 1.5B model.
 
 ## Next steps
 
