@@ -6,6 +6,8 @@
 
 Hugging Face 权重：[MarkZhang0520/RiverGPT-Coder-1.5B](https://huggingface.co/MarkZhang0520/RiverGPT-Coder-1.5B)
 
+ModelScope 镜像：计划中，上传步骤和 `configuration.json` 见 [modelscope/UPLOAD.md](modelscope/UPLOAD.md)。
+
 ## 当前最佳检查点
 
 `rivergpt-coder-1.5b` 使用从 pilot 适配器继续训练 100 步的 **v3**：

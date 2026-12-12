@@ -1,0 +1,6 @@
+{
+  "framework": "pytorch",
+  "task": "text-generation",
+  "model_type": "qwen2",
+  "architectures": ["Qwen2ForCausalLM"]
+}
