@@ -8,7 +8,9 @@ Hugging Face 权重：[MarkZhang0520/RiverGPT-Coder-1.5B](https://huggingface.co
 
 MLX LoRA 适配器：[MarkZhang0520/RiverGPT-Coder-1.5B-LoRA](https://huggingface.co/MarkZhang0520/RiverGPT-Coder-1.5B-LoRA)
 
-ModelScope 镜像：计划中，上传步骤和 `configuration.json` 见 [modelscope/UPLOAD.md](modelscope/UPLOAD.md)。
+GGUF Q4_K_M：Hugging Face [1.5B](https://huggingface.co/MarkZhang0520/RiverGPT-Coder-1.5B-GGUF) · [0.5B](https://huggingface.co/MarkZhang0520/RiverGPT-Coder-0.5B-GGUF)；ModelScope [1.5B](https://modelscope.cn/models/MarkZhang0520/RiverGPT-Coder-1.5B-GGUF) · [0.5B](https://modelscope.cn/models/MarkZhang0520/RiverGPT-Coder-0.5B-GGUF)
+
+ModelScope 主模型镜像待上传；GGUF 已在 ModelScope 可用。上传步骤见 [modelscope/UPLOAD.md](modelscope/UPLOAD.md)。
 
 ## 当前最佳检查点
 

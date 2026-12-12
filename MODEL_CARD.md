@@ -32,7 +32,8 @@ This repository contains the merged bf16 model: the selected MLX LoRA adapter wa
 - Objective: fill-in-the-middle with `<|fim_prefix|>`, `<|fim_suffix|>`, `<|fim_middle|>`, `<|fim_pad|>`
 - Training context: at most 1,400 tokens; inference context in RideCPP is 1,600 characters before the caret and 900 after
 - Best checkpoint: `v3`, continued from the two-repository pilot adapter for 100 steps on the core dataset
-- Ollama name: `rivergpt-coder:1.5b` (planned; an f16 GGUF exists locally, a Q4 release is planned)
+- Ollama name: `rivergpt-coder:1.5b`
+- GGUF Q4_K_M: [1.5B](https://huggingface.co/MarkZhang0520/RiverGPT-Coder-1.5B-GGUF) · [0.5B](https://huggingface.co/MarkZhang0520/RiverGPT-Coder-0.5B-GGUF)
 - Repository files: `model.safetensors` (bf16, ~2.9 GB), `config.json`, tokenizer files, `chat_template.jinja`
 
 ## Training data
