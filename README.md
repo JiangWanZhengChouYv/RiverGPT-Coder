@@ -4,6 +4,8 @@
 
 > **状态：研究性试点。** 已经能明显改善续写风格和 FIM 格式，但还不是生产级补全模型；语义错误和重复仍会出现。
 
+Hugging Face 权重：[MarkZhang0520/RiverGPT-Coder-1.5B](https://huggingface.co/MarkZhang0520/RiverGPT-Coder-1.5B)
+
 ## 当前最佳检查点
 
 `rivergpt-coder-1.5b` 使用从 pilot 适配器继续训练 100 步的 **v3**：

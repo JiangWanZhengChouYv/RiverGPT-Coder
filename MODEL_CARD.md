@@ -10,14 +10,18 @@ tags:
   - fill-in-the-middle
   - lora
   - mlx
-library_name: mlx
+library_name: transformers
+pipeline_tag: text-generation
 ---
 
 # RiverGPT-Coder:1.5b
 
 RiverGPT-Coder:1.5b is a research pilot of a local fill-in-the-middle (FIM) C++ completion model, fine-tuned from `Qwen/Qwen2.5-Coder-1.5B` for [RideCPP](https://github.com/JiangWanZhengChouYv/RideCPP).
 
-The adapter weights are not published yet. This card documents the best checkpoint and the pilot evaluation so the result can be reproduced.
+This repository contains the merged bf16 model: the selected MLX LoRA adapter was fused into the base model and exported as standard Hugging Face safetensors. The MLX adapter can be published separately. The GitHub repository has the training and evaluation code.
+
+- GitHub: https://github.com/JiangWanZhengChouYv/RiverGPT-Coder
+- Hugging Face: https://huggingface.co/MarkZhang0520/RiverGPT-Coder-1.5B
 
 ## Model details
 
@@ -27,7 +31,8 @@ The adapter weights are not published yet. This card documents the best checkpoi
 - Objective: fill-in-the-middle with `<|fim_prefix|>`, `<|fim_suffix|>`, `<|fim_middle|>`, `<|fim_pad|>`
 - Training context: at most 1,400 tokens; inference context in RideCPP is 1,600 characters before the caret and 900 after
 - Best checkpoint: `v3`, continued from the two-repository pilot adapter for 100 steps on the core dataset
-- Ollama name: `rivergpt-coder:1.5b` (planned)
+- Ollama name: `rivergpt-coder:1.5b` (planned; an f16 GGUF exists locally, a Q4 release is planned)
+- Repository files: `model.safetensors` (bf16, ~2.9 GB), `config.json`, tokenizer files, `chat_template.jinja`
 
 ## Training data
 
